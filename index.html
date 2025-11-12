@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Cadastro de Alunos</title>
+</head>
+<body>
+  <h2>Cadastro de Alunos</h2>
+  <form id="formAluno">
+    <input type="text" id="nome" placeholder="Nome"><br>
+    <input type="email" id="email" placeholder="Email"><br>
+    <input type="text" id="telefone" placeholder="telefone"><br>
+    <input type="text" id="endereco" placeholder="Endereço"><br>
+    <button type="submit">Salvar</button>
+  </form>
+
+  <h2>Cadastro Livros</h2>
+  <form id="formLivros">
+    <input type="text" id="titulo" placeholder="Titulo"><br>
+    <input type="text" id="autor" placeholder="Autor"><br>
+    <input type="date" id="dataLancamento" placeholder="Data Lançamento"><br>
+    <button type="submit">Salvar</button>
+  </form>
+
+  <h3>Lista de Alunos</h3>
+  <ul id="lista"></ul>
+  <h3>Lista Livros</h3>
+  <ul id="listaLivros"></ul>
+
+  <script>
+    const formAlunos = document.getElementById('formAluno');
+    const formLivros = document.getElementById('formLivros');
+    const lista = document.getElementById('lista');
+    const listaLivros = document.getElementById('listaLivros');
+
+    async function carregarAlunos() {
+      const res = await fetch('http://localhost:3000/alunos');
+      const alunos = await res.json();
+      lista.innerHTML = alunos.map(a => `<li>${a.nome} - ${a.email} ${a.telefone} ${a.endereco}</li>`).join('');
+    }
+
+    async function carregarLivros() {
+      const res = await fetch('http://localhost:3000/livros');
+      const livros = await res.json();
+      listaLivros.innerHTML = livros.map(a => `<li>${a.titulo} - ${a.autor} ${a.datalancamento} </li>`).join('');
+    }
+
+    formAlunos.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const nome = document.getElementById('nome').value;
+      const email = document.getElementById('email').value;
+      const telefone = document.getElementById('telefone').value;
+      const endereco = document.getElementById('endereco').value;
+
+      await fetch('http://localhost:3000/alunos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nome, email, telefone, endereco })
+      });
+
+      formAlunos.reset();
+      carregarAlunos();
+    });
+
+    formLivros.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const autor = document.getElementById('autor').value;
+      const titulo = document.getElementById('titulo').value;
+      const dataLancamento = document.getElementById('dataLancamento').value;
+
+      await fetch('http://localhost:3000/livros', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ autor, titulo, datalancamento: dataLancamento })
+      });
+
+      formLivros.reset();
+      carregarLivros();
+    });
+
+    carregarAlunos();
+    carregarLivros();
+  </script>
+</body>
+</html>
